@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useRef, useState, useEffect } from "react";
-import type { NowPlaying } from "@/types/radio";
+import type { NowPlaying, SongHistoryItem } from "@/types/radio";
 
 interface AudioContextType {
   isPlaying: boolean;
@@ -9,6 +9,7 @@ interface AudioContextType {
   volume: number;
   isMuted: boolean;
   nowPlaying: NowPlaying;
+  songHistory: SongHistoryItem[];
   togglePlay: () => void;
   setVolume: (vol: number) => void;
   toggleMute: () => void;
@@ -30,6 +31,30 @@ const DEFAULT_METADATA: NowPlaying = {
   listeners: 0,
 };
 
+const DEFAULT_HISTORY: SongHistoryItem[] = [
+  {
+    id: "1",
+    title: "Alabanza en Vivo",
+    artist: "Hosanna Radio 104.3 FM",
+    art: "",
+    playedAt: "Hace 5 min",
+  },
+  {
+    id: "2",
+    title: "Música que Llena tu Vida",
+    artist: "Selección Especial",
+    art: "",
+    playedAt: "Hace 10 min",
+  },
+  {
+    id: "3",
+    title: "Tiempo de Adoración",
+    artist: "Cabina Hosanna",
+    art: "",
+    playedAt: "Hace 15 min",
+  },
+];
+
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -37,6 +62,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [volume, setVolumeState] = useState(0.8);
   const [isMuted, setIsMuted] = useState(false);
   const [nowPlaying, setNowPlaying] = useState<NowPlaying>(DEFAULT_METADATA);
+  const [songHistory, setSongHistory] = useState<SongHistoryItem[]>(DEFAULT_HISTORY);
 
   useEffect(() => {
     if (!AZURACAST_API_URL) return;
@@ -57,6 +83,33 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
             : "AutoDJ",
           listeners: data.listeners?.current || 0,
         });
+
+        if (Array.isArray(data.song_history)) {
+          const history: SongHistoryItem[] = data.song_history
+            .slice(0, 5)
+            .map(
+              (
+                item: {
+                  sh_id?: number;
+                  played_at?: number;
+                  song?: { title?: string; artist?: string; art?: string };
+                },
+                index: number
+              ) => ({
+                id: String(item.sh_id ?? index),
+                title: item.song?.title || "Sin título",
+                artist: item.song?.artist || "Artista desconocido",
+                art: item.song?.art || "",
+                playedAt: item.played_at
+                  ? new Date(item.played_at * 1000).toLocaleTimeString("es-GT", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })
+                  : "",
+              })
+            );
+          setSongHistory(history);
+        }
       } catch (error) {
         console.error("Error obteniendo metadatos:", error);
       }
@@ -114,6 +167,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         volume,
         isMuted,
         nowPlaying,
+        songHistory,
         togglePlay,
         setVolume,
         toggleMute,

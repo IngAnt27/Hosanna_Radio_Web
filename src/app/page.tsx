@@ -2,8 +2,9 @@
 import { ScheduleSection } from "@/components/ScheduleSection";
 import Image from "next/image";
 import { Play, Pause, Radio, Headphones } from "lucide-react";
+import { RecentSongsSection } from "@/components/RecentSongsSection";
 import { useAudio } from "@/context/AudioContext";
-
+import { ContactSection } from "@/components/ContactSection";
 export default function HomePage() {
   const { isPlaying, nowPlaying, togglePlay } = useAudio();
 
@@ -69,6 +70,8 @@ export default function HomePage() {
         </div>
       </section>
       <ScheduleSection/>
+      <ContactSection/>
+      <RecentSongsSection/>
     </main>
   );
 }
