@@ -1,8 +1,8 @@
 "use client";
 
-import { Play, Pause, Volume2, VolumeX, Radio, Loader2 } from "lucide-react";
+import { Play, Pause, Volume2, VolumeX , Loader2 } from "lucide-react";
 import { useAudio } from "@/context/AudioContext";
-
+import Image from "next/image";
 export function PlayerBar() {
   const {
     isPlaying,
@@ -19,17 +19,22 @@ export function PlayerBar() {
     <footer className="fixed bottom-0 left-0 right-0 z-50 border-t border-hosanna-brand/50 bg-hosanna-purple/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-hosanna-bg">
-            {nowPlaying.art ? (
-              <img
-                src={nowPlaying.art}
-                alt={nowPlaying.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <Radio className="h-6 w-6 text-hosanna-cyan" />
-            )}
-          </div>
+        <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-hosanna-bg">
+  {nowPlaying.art ? (
+    <img
+      src={nowPlaying.art}
+      alt={nowPlaying.title}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    <Image
+      src="/images/logo-secundario.jpg"
+      alt="Hosanna Radio 104.3 FM"
+      fill
+      className="object-cover"
+    />
+  )}
+</div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-500/20 px-2 py-0.5 text-[11px] font-semibold text-rose-300">
